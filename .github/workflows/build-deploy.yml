@@ -48,6 +48,9 @@ jobs:
       - name: Check for encoding corruption (mojibake)
         run: npm run check:encoding
 
+      - name: Type check (TypeScript 7.1)
+        run: npm run typecheck
+
       - name: Lint
         run: npm run lint
 

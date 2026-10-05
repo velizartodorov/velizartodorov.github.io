@@ -21,7 +21,7 @@
   `sonar-project.properties` (`sonar.exclusions`) since it's test-support code, not production
   source — add any new `test-utils` file there too.
 - Run everything: `npm run coverage` (`vitest run --coverage`). Verify type changes with
-  `npx tsc --noEmit` — Vitest's esbuild transform does not type-check. Delete the resulting
+  `npm run typecheck` (TypeScript 7.1 via the `@typescript/native` alias) — Vitest's esbuild transform does not type-check. Delete the resulting
   `tsconfig.tsbuildinfo` afterward; it's a local build artifact, never commit it.
 
 ## Reuse production values — don't re-declare them in the test
