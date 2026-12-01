@@ -6,7 +6,7 @@
   "license": "MIT",
   "overrides": {
     "argparse": "^2.0.1",
-    "minimatch": "^11.0.4",
+    "minimatch": "^11.0.10",
     "postcss": "^8.5.18",
     "sharp": "^0.35.5"
   },
