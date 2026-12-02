@@ -160,4 +160,9 @@ jobs:
             echo ""
             echo "🚀 Triggering deployment for the updated master branch..."
             gh workflow run build-deploy.yml --ref master
+
+            # Merges made with GITHUB_TOKEN don't fire the push event, so auto-rebase.yml has to
+            # be dispatched explicitly too, or PRs labelled auto-rebase fall behind master.
+            echo "🔄 Triggering auto-rebase of labelled PRs onto the updated master branch..."
+            gh workflow run auto-rebase.yml --ref master
           fi
