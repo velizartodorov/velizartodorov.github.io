@@ -110,16 +110,19 @@ const allLinks = [...collectEmploymentLinks(), ...collectEducationLinks()].filte
     return true;
 });
 
-// Hosts whose WAF blocks GitHub Actions' shared IP ranges outright (403) even though the
-// link works fine for real users. Verified manually. This is an IP/ASN-level block, not
-// rate limiting, so retries don't help — warn instead of failing the build.
-const UNCHECKABLE_IN_CI = new Set(['www.elo.com', 'outletpc.bg']);
+// Hosts that refuse GitHub Actions' shared IP ranges outright (a 403 WAF block, or a 429 rate
+// limit hit by the whole range) even though the link works fine for real users. Verified
+// manually. This is an IP/ASN-level block, so retries don't help — warn instead of failing
+// the build.
+const UNCHECKABLE_IN_CI = new Set(['www.elo.com', 'outletpc.bg', 'www.vlaanderen.be', 'web.archive.org']);
+
+const linkCases = allLinks.map(({ label, url }): [string, string] => [label, url]);
 
 describe('external links', () => {
-    it.concurrent.each(allLinks)(
-        '$label — $url',
+    it.concurrent.each(linkCases)(
+        '%s — %s',
         { timeout: 15_000, retry: { count: 2, delay: 1_000 } },
-        async ({ url }) => {
+        async (_label, url) => {
             const opts = {
                 signal: AbortSignal.timeout(10_000),
                 headers: {
