@@ -10,6 +10,7 @@ import remarkParse from 'remark-parse';
 import { visit } from 'unist-util-visit';
 import { toString as mdastToString } from 'mdast-util-to-string';
 import type { Root, Link, List, ListItem } from 'mdast';
+import { checkLink } from './test-utils/check-link';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -110,31 +111,12 @@ const allLinks = [...collectEmploymentLinks(), ...collectEducationLinks()].filte
     return true;
 });
 
-// Hosts whose WAF blocks GitHub Actions' shared IP ranges outright (403) even though the
-// link works fine for real users. Verified manually. This is an IP/ASN-level block, not
-// rate limiting, so retries don't help — warn instead of failing the build.
-const UNCHECKABLE_IN_CI = new Set(['www.elo.com', 'outletpc.bg']);
+const linkCases = allLinks.map(({ label, url }): [string, string] => [label, url]);
 
 describe('external links', () => {
-    it.concurrent.each(allLinks)(
-        '$label — $url',
+    it.concurrent.for(linkCases)(
+        '%s — %s',
         { timeout: 15_000, retry: { count: 2, delay: 1_000 } },
-        async ({ url }) => {
-            const opts = {
-                signal: AbortSignal.timeout(10_000),
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 link-checker',
-                    Accept: 'text/html,application/xhtml+xml,*/*',
-                },
-            };
-            const response = await fetch(url, { method: 'GET', ...opts });
-            if (!response.ok && UNCHECKABLE_IN_CI.has(new URL(url).hostname)) {
-                console.warn(
-                    `${url} returned ${response.status}, but this host is known to block CI traffic — skipping assertion`,
-                );
-                return;
-            }
-            expect(response.ok, `Expected 2xx but got ${response.status} for ${url}`).toBe(true);
-        },
+        async ([, url], { skip }) => checkLink(url, skip),
     );
 });
