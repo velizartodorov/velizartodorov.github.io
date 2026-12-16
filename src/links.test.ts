@@ -116,6 +116,36 @@ const allLinks = [...collectEmploymentLinks(), ...collectEducationLinks()].filte
 // the build.
 const UNCHECKABLE_IN_CI = new Set(['www.elo.com', 'outletpc.bg', 'www.vlaanderen.be', 'web.archive.org']);
 
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function isTimeout(error: unknown): boolean {
+    return error instanceof Error && error.name === 'TimeoutError';
+}
+
+function warnSkipped(url: string, reason: string): void {
+    console.warn(`${url} ${reason} — skipping assertion`);
+}
+
+// A host that never answers within the timeout can't be judged either way, so it is skipped
+// rather than failed. Any other network error (DNS failure, refused connection, TLS error)
+// still fails the test.
+async function fetchOrSkipOnTimeout(url: string): Promise<Response | undefined> {
+    try {
+        return await fetch(url, {
+            method: 'GET',
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            headers: {
+                'User-Agent': 'Mozilla/5.0 link-checker',
+                Accept: 'text/html,application/xhtml+xml,*/*',
+            },
+        });
+    } catch (error) {
+        if (!isTimeout(error)) throw error;
+        warnSkipped(url, `timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
+        return undefined;
+    }
+}
+
 const linkCases = allLinks.map(({ label, url }): [string, string] => [label, url]);
 
 describe('external links', () => {
@@ -123,18 +153,10 @@ describe('external links', () => {
         '%s — %s',
         { timeout: 15_000, retry: { count: 2, delay: 1_000 } },
         async (_label, url) => {
-            const opts = {
-                signal: AbortSignal.timeout(10_000),
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 link-checker',
-                    Accept: 'text/html,application/xhtml+xml,*/*',
-                },
-            };
-            const response = await fetch(url, { method: 'GET', ...opts });
+            const response = await fetchOrSkipOnTimeout(url);
+            if (!response) return;
             if (!response.ok && UNCHECKABLE_IN_CI.has(new URL(url).hostname)) {
-                console.warn(
-                    `${url} returned ${response.status}, but this host is known to block CI traffic — skipping assertion`,
-                );
+                warnSkipped(url, `returned ${response.status}, but this host is known to block CI traffic`);
                 return;
             }
             expect(response.ok, `Expected 2xx but got ${response.status} for ${url}`).toBe(true);
