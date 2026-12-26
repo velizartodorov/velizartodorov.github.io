@@ -5,7 +5,7 @@
 
 ![Next.js](https://img.shields.io/github/package-json/dependency-version/velizartodorov/velizartodorov.github.io/next?label=Next.js&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/github/package-json/dependency-version/velizartodorov/velizartodorov.github.io/react?label=React&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/github/package-json/dependency-version/velizartodorov/velizartodorov.github.io/dev/typescript?label=TypeScript&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvelizartodorov%2Fvelizartodorov.github.io%2Fmaster%2Fpackage-lock.json&query=%24.packages%5B'node_modules%2F%40typescript%2Fnative'%5D.version&label=TypeScript&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/github/package-json/dependency-version/velizartodorov/velizartodorov.github.io/dev/tailwindcss?label=Tailwind%20CSS&logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
 
