@@ -8,7 +8,11 @@ export default tseslint.config(
         extends: [tailwind.configs.recommended],
         languageOptions: {
             parser: tseslint.parser,
-            parserOptions: { ecmaFeatures: { jsx: true } },
+            parserOptions: {
+                ecmaFeatures: { jsx: true },
+                projectService: { EXPERIMENTAL_backend: 'tsgo' },
+                tsconfigRootDir: import.meta.dirname,
+            },
         },
         settings: {
             tailwindcss: {
@@ -29,6 +33,12 @@ export default tseslint.config(
             // (verified against the built output) - it's a false positive, not a real
             // simplification.
             'tailwindcss/no-unnecessary-arbitrary-value': 'off',
+        },
+    },
+    {
+        files: ['src/**/*.test.{ts,tsx}'],
+        languageOptions: {
+            parserOptions: { projectService: false },
         },
     },
 );
